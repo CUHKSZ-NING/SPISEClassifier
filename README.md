@@ -1,25 +1,79 @@
-# Sparse-Projection-Infinite-Selection-Ensemble (SPISE)
+# Sparse Projection Infinite Selection Ensemble (SPISE)
 
-* Code for paper `Ning, Zhihan, Zhixing Jiang, and David Zhang. "Sparse projection infinite selection ensemble for imbalanced classification." Knowledge-Based Systems 262 (2023): 110246.`
+SPISE tackles binary classification when the positive class is underrepresented. It uses random sparse projections and feature selection to construct candidate subsets, ranks balanced subsets with a graph-based selection method, and aggregates the classifiers trained on the selected subsets.
 
-* Required Python 3 packages:
-    1. numpy==1.21.5
-    2. scipy==1.7.3
+**Paper** · [Sparse projection infinite selection ensemble for imbalanced classification](https://doi.org/10.1016/j.knosys.2022.110246) · *Knowledge-Based Systems*, 2023
 
-* Optional Python 3 packages: 
-    1. `sklearn` (https://github.com/scikit-learn/scikit-learn)
-    2. `imblearn` (https://github.com/scikit-learn-contrib/imbalanced-learn)
+## Installation
 
-* SPISE is compatible with most sklearn APIs but is not strictly tested.
+Install directly from GitHub.
 
-* Import: `from SPISEClassifier import SPISEClassifier`
+```bash
+python -m pip install 'spise-classifier[examples] @ git+https://github.com/CUHKSZ-NING/SPISEClassifier.git'
+```
 
-* Train: `fit(X, y)`, with target $y_i \in \{0, 1\}$ as the labels (Note that $y = 0$ and $y = 1$ denote majoirty and minority class labels, respectively). 
+For a local checkout, run this command from the repository root.
 
-* Predict: `predict(X)` (hard prediction), `predict_proba(X)` (probalistic prediction).
+```bash
+python -m pip install '.[examples]'
+```
 
-* Parameters: 
-    1. `base_estimators`: classifier object with `predict_proba()` function, "candidate classifier $f(\cdot)$ for SPISEClassifier"
-    2. `n_estimators`: int, `default=10`, "the number of training rounds $\alpha$ for SPISEClassifier"
-    3. `n_subsets`: int, `default=3`, "the number of subsets $q$ selected in each round"
-    4. `n_entries`: int, `default=3`, "the number of non-zeros entries in each colomn of the projection matrix $\textbf{M}$"
+## Quickstart
+
+```python
+import random
+
+import numpy as np
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+from spise import SPISEClassifier
+
+random.seed(7)
+np.random.seed(7)
+
+X, y = make_classification(
+    n_samples=240, n_features=8, n_informative=5,
+    weights=[0.75, 0.25], random_state=7,
+)
+X_train, X_test, y_train, _ = train_test_split(
+    X, y, test_size=0.25, stratify=y, random_state=7,
+)
+model = SPISEClassifier(
+    base_estimator=DecisionTreeClassifier(max_depth=4, random_state=7),
+    n_estimators=3, n_subsets=2,
+)
+model.fit(X_train, y_train)
+
+predictions = model.predict(X_test)
+probabilities = model.predict_proba(X_test)
+print(predictions.shape, probabilities.shape)
+```
+
+Existing scripts can still use `from SPISEClassifier import SPISEClassifier`.
+
+## Inputs and outputs
+
+- `X` is a dense numeric array of shape `(n_samples, n_features)`. Use at least `n_entries` features.
+- `y` is a one-dimensional array with `0` for the majority class and `1` for the minority class.
+- `predict(X)` returns a one-dimensional array of class labels. `predict_proba(X)` returns an array of shape `(n_samples, 2)` with columns for classes `0` and `1`.
+- `base_estimator` must implement `fit` and `predict_proba`. `n_estimators` controls the number of rounds, `n_subsets` the subsets selected per round, and `n_entries` the number of nonzero entries per projection column.
+
+## Reproducing the paper
+
+The repository includes the [classifier](SPISEClassifier.py) and [graph-based subset selection](infinite_selection.py). The paper documents the benchmark datasets and settings. The `requirements.txt` file records the legacy NumPy and SciPy pins. The installation commands above use the package's current dependencies.
+
+## Citation
+
+```bibtex
+@article{ning2023spise,
+  title = {Sparse projection infinite selection ensemble for imbalanced classification},
+  author = {Ning, Zhihan and Jiang, Zhixing and Zhang, David},
+  journal = {Knowledge-Based Systems},
+  year = {2023},
+  volume = {262},
+  pages = {110246},
+  doi = {10.1016/j.knosys.2022.110246}
+}
+```
