@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spise-classifier"
+version = "1.1.0"
+description = "Sparse projection infinite selection ensemble for imbalanced binary classification."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.4",
+    "scipy>=1.11.4",
+]
+
+[project.optional-dependencies]
+examples = ["scikit-learn>=1.4.2"]
+
+[project.urls]
+Repository = "https://github.com/CUHKSZ-NING/SPISEClassifier"
+Paper = "https://doi.org/10.1016/j.knosys.2022.110246"
+
+[tool.setuptools]
+packages = ["spise"]
+py-modules = ["SPISEClassifier","infinite_selection"]
